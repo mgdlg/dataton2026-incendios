@@ -1,0 +1,177 @@
+/* ============================================================
+   Dashboard Incendios — Tema StoryMaps "Susceptibilidad a incendios"
+   Paleta: fondo azul casi negro · acento carmesí · turquesa · púrpura
+   ============================================================ */
+
+:root {
+  --bg:          #0a1018;   /* fondo principal (azul casi negro StoryMaps) */
+  --bg-2:        #0c1320;   /* fondo paneles base */
+  --panel:       #121c2a;   /* tarjetas */
+  --panel-2:     #0e1726;   /* kpi / tracks internos */
+  --border:      #1e2c3c;   /* bordes principales */
+  --border-soft: #16202e;   /* bordes suaves */
+
+  --primary:     #f43f5e;   /* carmesí (acento StoryMaps) */
+  --primary-soft:#fb7185;   /* carmesí claro */
+  --teal:        #14d8c4;   /* turquesa / cian */
+  --purple:      #a855f7;   /* púrpura */
+  --green:       #34d399;   /* verde de apoyo */
+  --amber:       #fbbf24;   /* ámbar de apoyo */
+
+  --text:        #e8ecf1;   /* texto principal */
+  --muted:       #8b97a8;   /* texto secundario */
+  --muted-2:     #5b6677;   /* texto terciario */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  background: linear-gradient(135deg, #101a28 0%, #0c1726 100%);
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header h1 { font-size: 18px; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+.header p  { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.fire-icon { font-size: 28px; }
+
+/* ---------- Controles ---------- */
+.controls {
+  display: flex; gap: 10px;
+  padding: 12px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap; align-items: center;
+}
+.controls label {
+  color: var(--muted); font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+select {
+  background: var(--panel); border: 1px solid var(--border);
+  color: var(--text); border-radius: 6px;
+  padding: 5px 10px; font-size: 12px; cursor: pointer;
+}
+select:focus { outline: none; border-color: var(--primary); }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 12px;
+  font-size: 11px; color: var(--muted);
+}
+
+/* ---------- Layout ---------- */
+.main {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  height: calc(100vh - 130px); overflow: hidden;
+}
+.left-panel  { overflow-y: auto; border-right: 1px solid var(--border-soft); }
+.right-panel { overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- Tabla ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { position: sticky; top: 0; z-index: 10; }
+thead th {
+  background: #101a28; color: var(--muted);
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; padding: 10px 8px; text-align: right;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+thead th:first-child { text-align: left; }
+tbody tr {
+  cursor: pointer; transition: background 0.15s;
+  border-bottom: 1px solid var(--border-soft);
+}
+tbody tr:hover { background: var(--panel); }
+tbody tr.selected { background: #16273a; border-left: 3px solid var(--primary); }
+tbody td { padding: 8px 8px; text-align: right; font-size: 12px; }
+tbody td:first-child { text-align: left; }
+
+/* ---------- Badges / barras ---------- */
+.pol-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--primary); color: #0a1018;
+  font-weight: 800; font-size: 10px; margin-right: 6px;
+}
+.bar-cell { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.bar { height: 8px; border-radius: 4px; min-width: 2px; }
+
+/* ---------- Tarjetas ---------- */
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.card h3 {
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+
+/* ---------- KPIs ---------- */
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kpi { background: var(--panel-2); border-radius: 8px; padding: 10px 12px; }
+.kpi .val { font-size: 20px; font-weight: 800; color: var(--primary); line-height: 1; }
+.kpi .lbl { font-size: 10px; color: var(--muted-2); margin-top: 3px; }
+.kpi.blue  .val { color: var(--teal); }
+.kpi.green .val { color: var(--green); }
+
+/* ---------- Badges de marginación (semánticos) ---------- */
+.gm-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; }
+.gm-muy-bajo { background: #14532d; color: #86efac; }
+.gm-bajo     { background: #1e3a5f; color: #7dd3fc; }
+.gm-medio    { background: #713f12; color: #fde68a; }
+.gm-alto     { background: #7f1d1d; color: #fca5a5; }
+.gm-muy-alto { background: #4c0519; color: #fda4af; }
+
+/* ---------- Perfil por edad ---------- */
+.age-bars { display: flex; flex-direction: column; gap: 6px; }
+.age-row  { display: flex; align-items: center; gap: 8px; }
+.age-label { font-size: 10px; color: var(--muted); width: 100px; flex-shrink: 0; text-align: right; }
+.age-bar-track { flex: 1; height: 16px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.age-bar-fill  { height: 100%; border-radius: 4px; }
+.age-pct { font-size: 10px; color: var(--muted-2); width: 36px; text-align: right; flex-shrink: 0; }
+
+/* ---------- Comparativo de incendios ---------- */
+.fire-bars { display: flex; align-items: flex-end; gap: 3px; height: 80px; }
+.fire-col  { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.fire-col-bar   { width: 100%; border-radius: 3px 3px 0 0; }
+.fire-col-label { font-size: 8px; color: var(--muted-2); }
+
+/* ---------- Género ---------- */
+.gender-track {
+  height: 20px; background: var(--panel-2); border-radius: 10px;
+  overflow: hidden; display: flex; margin: 8px 0;
+}
+.gender-fem  { background: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #0a1018; }
+.gender-masc { background: var(--teal); flex: 1; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #0a1018; }
+.gender-legend { display: flex; gap: 12px; justify-content: center; }
+.gender-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+/* ---------- Estados / footer ---------- */
+.no-sel {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 200px; color: var(--muted-2); gap: 8px; text-align: center; padding: 0 20px;
+}
+.footer {
+  font-size: 10px; color: var(--muted-2);
+  padding: 6px 20px; border-top: 1px solid var(--border-soft); text-align: center;
+}
+
+/* ---------- Responsivo (para el iframe de StoryMaps en móvil) ---------- */
+@media (max-width: 760px) {
+  .main { grid-template-columns: 1fr; height: auto; overflow: visible; }
+  .left-panel { border-right: none; border-bottom: 1px solid var(--border-soft); max-height: 50vh; }
+  .kpi-grid { grid-template-columns: 1fr; }
+}

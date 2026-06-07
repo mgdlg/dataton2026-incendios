@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Incendios — 27 Polígonos · Susceptibilidad AMM</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="header">
+  <div class="fire-icon">🔥</div>
+  <div>
+    <h1>Análisis de Proclividad a Incendios — 27 Polígonos Prioritarios</h1>
+    <p>Densidad bruta · Población · Perfiles de edad · Marginación · Incendios históricos (FIRMS/MODIS)</p>
+  </div>
+</div>
+<div class="controls">
+  <label>Ordenar por:</label>
+  <select id="sortSelect">
+    <option value="POL_ID">ID (Importancia por área)</option>
+    <option value="INC_POR_HA">Incendios/ha</option>
+    <option value="NUM_INCENDIOS">Total incendios</option>
+    <option value="DENS_BRUT_PROM">Densidad bruta</option>
+    <option value="POB_TOTAL">Población total</option>
+    <option value="GM_SCORE">Marginación</option>
+    <option value="AREA_HA">Área (ha)</option>
+  </select>
+  <label style="margin-left:10px;">Filtrar GM:</label>
+  <select id="gmFilter">
+    <option value="">Todos</option>
+    <option value="Muy bajo">Muy bajo</option>
+    <option value="Bajo">Bajo</option>
+    <option value="Medio">Medio</option>
+    <option value="Alto">Alto</option>
+    <option value="Muy alto">Muy alto</option>
+  </select>
+  <div class="pill" id="totalPill">📊 27 polígonos · 1,983 incendios totales</div>
+</div>
+<div class="main">
+  <div class="left-panel">
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th>Pol.</th>
+            <th>Área (ha)</th>
+            <th>Dens.<br>(hab/ha)</th>
+            <th>Pob. total</th>
+            <th>Marginación</th>
+            <th>Incendios</th>
+            <th>Inc/ha</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="right-panel" id="rightPanel">
+    <div class="no-sel">
+      <div style="font-size:40px">👆</div>
+      <div>Selecciona un polígono en la tabla para ver su análisis detallado</div>
+    </div>
+  </div>
+</div>
+<div class="footer">Fuentes: INEGI Manzanas Censo 2020 · Densidad AGEB · CONAPO Índice Marginación 2020 · FIRMS/MODIS Incendios</div>
+
+<script>
+const DATA = [{"POL_ID":1,"AREA_HA":10753.8,"DENS_BRUT_PROM":91.06,"POB_TOTAL":293620,"NINOS_0_14":80933,"JOV_15_17":13372,"JOV_18_24":37599,"ADU_30_49":92083,"ADU_50_59":22577,"ADU_MAY_60MAS":12287,"POB_FEM":143159,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.33,"NUM_INCENDIOS":304,"INC_POR_HA":0.0283,"POB_MASC":150461},{"POL_ID":2,"AREA_HA":9523.6,"DENS_BRUT_PROM":102.90,"POB_TOTAL":461500,"NINOS_0_14":139610,"JOV_15_17":24647,"JOV_18_24":58958,"ADU_30_49":141677,"ADU_50_59":33447,"ADU_MAY_60MAS":17313,"POB_FEM":228396,"GM_PROMEDIO":"Bajo","GM_SCORE":2.19,"NUM_INCENDIOS":472,"INC_POR_HA":0.0496,"POB_MASC":233104},{"POL_ID":3,"AREA_HA":9465.6,"DENS_BRUT_PROM":99.28,"POB_TOTAL":498406,"NINOS_0_14":144474,"JOV_15_17":25453,"JOV_18_24":62649,"ADU_30_49":156577,"ADU_50_59":35755,"ADU_MAY_60MAS":19828,"POB_FEM":246719,"GM_PROMEDIO":"Bajo","GM_SCORE":1.90,"NUM_INCENDIOS":325,"INC_POR_HA":0.0343,"POB_MASC":251687},{"POL_ID":4,"AREA_HA":4311.5,"DENS_BRUT_PROM":124.34,"POB_TOTAL":234698,"NINOS_0_14":74614,"JOV_15_17":11750,"JOV_18_24":31103,"ADU_30_49":71842,"ADU_50_59":12050,"ADU_MAY_60MAS":6082,"POB_FEM":115313,"GM_PROMEDIO":"Bajo","GM_SCORE":2.27,"NUM_INCENDIOS":94,"INC_POR_HA":0.0218,"POB_MASC":119385},{"POL_ID":5,"AREA_HA":3963.6,"DENS_BRUT_PROM":52.67,"POB_TOTAL":75456,"NINOS_0_14":17714,"JOV_15_17":3104,"JOV_18_24":8491,"ADU_30_49":22038,"ADU_50_59":7779,"ADU_MAY_60MAS":8301,"POB_FEM":37738,"GM_PROMEDIO":"Bajo","GM_SCORE":1.93,"NUM_INCENDIOS":122,"INC_POR_HA":0.0308,"POB_MASC":37718},{"POL_ID":6,"AREA_HA":1938.2,"DENS_BRUT_PROM":75.89,"POB_TOTAL":36690,"NINOS_0_14":8728,"JOV_15_17":1384,"JOV_18_24":3480,"ADU_30_49":13797,"ADU_50_59":2999,"ADU_MAY_60MAS":2172,"POB_FEM":18061,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.16,"NUM_INCENDIOS":29,"INC_POR_HA":0.0150,"POB_MASC":18629},{"POL_ID":7,"AREA_HA":1522.9,"DENS_BRUT_PROM":12.96,"POB_TOTAL":11583,"NINOS_0_14":3029,"JOV_15_17":448,"JOV_18_24":1239,"ADU_30_49":3341,"ADU_50_59":1031,"ADU_MAY_60MAS":779,"POB_FEM":5657,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":46,"INC_POR_HA":0.0302,"POB_MASC":5926},{"POL_ID":8,"AREA_HA":1471.5,"DENS_BRUT_PROM":50.24,"POB_TOTAL":34939,"NINOS_0_14":10495,"JOV_15_17":1526,"JOV_18_24":4396,"ADU_30_49":9999,"ADU_50_59":2327,"ADU_MAY_60MAS":1559,"POB_FEM":16935,"GM_PROMEDIO":"Medio","GM_SCORE":2.53,"NUM_INCENDIOS":58,"INC_POR_HA":0.0394,"POB_MASC":18004},{"POL_ID":9,"AREA_HA":1250.2,"DENS_BRUT_PROM":43.30,"POB_TOTAL":26625,"NINOS_0_14":4239,"JOV_15_17":597,"JOV_18_24":3024,"ADU_30_49":7451,"ADU_50_59":3005,"ADU_MAY_60MAS":4941,"POB_FEM":13198,"GM_PROMEDIO":"Bajo","GM_SCORE":1.87,"NUM_INCENDIOS":86,"INC_POR_HA":0.0688,"POB_MASC":13427},{"POL_ID":10,"AREA_HA":1233.2,"DENS_BRUT_PROM":44.03,"POB_TOTAL":18192,"NINOS_0_14":4904,"JOV_15_17":705,"JOV_18_24":2219,"ADU_30_49":5054,"ADU_50_59":1536,"ADU_MAY_60MAS":1342,"POB_FEM":8936,"GM_PROMEDIO":"Bajo","GM_SCORE":2.44,"NUM_INCENDIOS":10,"INC_POR_HA":0.0081,"POB_MASC":9256},{"POL_ID":11,"AREA_HA":1088.0,"DENS_BRUT_PROM":91.27,"POB_TOTAL":66505,"NINOS_0_14":17894,"JOV_15_17":3635,"JOV_18_24":8372,"ADU_30_49":22159,"ADU_50_59":5677,"ADU_MAY_60MAS":3291,"POB_FEM":33147,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.22,"NUM_INCENDIOS":26,"INC_POR_HA":0.0239,"POB_MASC":33358},{"POL_ID":12,"AREA_HA":1046.2,"DENS_BRUT_PROM":22.02,"POB_TOTAL":8607,"NINOS_0_14":2075,"JOV_15_17":378,"JOV_18_24":843,"ADU_30_49":2546,"ADU_50_59":677,"ADU_MAY_60MAS":793,"POB_FEM":4225,"GM_PROMEDIO":"Medio","GM_SCORE":3.20,"NUM_INCENDIOS":26,"INC_POR_HA":0.0249,"POB_MASC":4382},{"POL_ID":13,"AREA_HA":943.6,"DENS_BRUT_PROM":116.41,"POB_TOTAL":50288,"NINOS_0_14":14461,"JOV_15_17":2501,"JOV_18_24":6012,"ADU_30_49":17427,"ADU_50_59":3674,"ADU_MAY_60MAS":1484,"POB_FEM":24910,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.07,"NUM_INCENDIOS":12,"INC_POR_HA":0.0127,"POB_MASC":25378},{"POL_ID":14,"AREA_HA":863.8,"DENS_BRUT_PROM":110.97,"POB_TOTAL":83464,"NINOS_0_14":18250,"JOV_15_17":4088,"JOV_18_24":11163,"ADU_30_49":22035,"ADU_50_59":11496,"ADU_MAY_60MAS":8918,"POB_FEM":41672,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.49,"NUM_INCENDIOS":13,"INC_POR_HA":0.0151,"POB_MASC":41792},{"POL_ID":15,"AREA_HA":832.0,"DENS_BRUT_PROM":113.41,"POB_TOTAL":42373,"NINOS_0_14":13472,"JOV_15_17":1832,"JOV_18_24":6005,"ADU_30_49":12773,"ADU_50_59":1983,"ADU_MAY_60MAS":787,"POB_FEM":20744,"GM_PROMEDIO":"Bajo","GM_SCORE":2.45,"NUM_INCENDIOS":25,"INC_POR_HA":0.0300,"POB_MASC":21629},{"POL_ID":16,"AREA_HA":636.5,"DENS_BRUT_PROM":56.80,"POB_TOTAL":16306,"NINOS_0_14":4370,"JOV_15_17":548,"JOV_18_24":2456,"ADU_30_49":4446,"ADU_50_59":999,"ADU_MAY_60MAS":761,"POB_FEM":7569,"GM_PROMEDIO":"Medio","GM_SCORE":2.57,"NUM_INCENDIOS":30,"INC_POR_HA":0.0471,"POB_MASC":8737},{"POL_ID":17,"AREA_HA":582.3,"DENS_BRUT_PROM":125.41,"POB_TOTAL":51090,"NINOS_0_14":15894,"JOV_15_17":3216,"JOV_18_24":6188,"ADU_30_49":18194,"ADU_50_59":2501,"ADU_MAY_60MAS":1197,"POB_FEM":25248,"GM_PROMEDIO":"Muy bajo","GM_SCORE":1.44,"NUM_INCENDIOS":23,"INC_POR_HA":0.0395,"POB_MASC":25842},{"POL_ID":18,"AREA_HA":451.8,"DENS_BRUT_PROM":144.50,"POB_TOTAL":38800,"NINOS_0_14":12323,"JOV_15_17":1465,"JOV_18_24":5280,"ADU_30_49":11976,"ADU_50_59":2038,"ADU_MAY_60MAS":619,"POB_FEM":18917,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":18,"INC_POR_HA":0.0398,"POB_MASC":19883},{"POL_ID":19,"AREA_HA":451.8,"DENS_BRUT_PROM":144.50,"POB_TOTAL":38800,"NINOS_0_14":12323,"JOV_15_17":1465,"JOV_18_24":5280,"ADU_30_49":11976,"ADU_50_59":2038,"ADU_MAY_60MAS":619,"POB_FEM":18917,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":18,"INC_POR_HA":0.0398,"POB_MASC":19883},{"POL_ID":20,"AREA_HA":348.5,"DENS_BRUT_PROM":150.71,"POB_TOTAL":31763,"NINOS_0_14":10084,"JOV_15_17":1111,"JOV_18_24":4945,"ADU_30_49":8886,"ADU_50_59":1178,"ADU_MAY_60MAS":383,"POB_FEM":15475,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":12,"INC_POR_HA":0.0344,"POB_MASC":16288},{"POL_ID":21,"AREA_HA":346.6,"DENS_BRUT_PROM":60.41,"POB_TOTAL":10178,"NINOS_0_14":3126,"JOV_15_17":448,"JOV_18_24":1352,"ADU_30_49":3109,"ADU_50_59":494,"ADU_MAY_60MAS":266,"POB_FEM":4819,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":2,"INC_POR_HA":0.0058,"POB_MASC":5359},{"POL_ID":22,"AREA_HA":346.6,"DENS_BRUT_PROM":60.41,"POB_TOTAL":10178,"NINOS_0_14":3126,"JOV_15_17":448,"JOV_18_24":1352,"ADU_30_49":3109,"ADU_50_59":494,"ADU_MAY_60MAS":266,"POB_FEM":4819,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":2,"INC_POR_HA":0.0058,"POB_MASC":5359},{"POL_ID":23,"AREA_HA":343.5,"DENS_BRUT_PROM":117.27,"POB_TOTAL":22496,"NINOS_0_14":6682,"JOV_15_17":623,"JOV_18_24":3912,"ADU_30_49":5851,"ADU_50_59":617,"ADU_MAY_60MAS":144,"POB_FEM":11007,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":0,"INC_POR_HA":0,"POB_MASC":11489},{"POL_ID":24,"AREA_HA":308.5,"DENS_BRUT_PROM":130.89,"POB_TOTAL":29183,"NINOS_0_14":9371,"JOV_15_17":1391,"JOV_18_24":3740,"ADU_30_49":8887,"ADU_50_59":1813,"ADU_MAY_60MAS":595,"POB_FEM":14359,"GM_PROMEDIO":"Bajo","GM_SCORE":2.41,"NUM_INCENDIOS":5,"INC_POR_HA":0.0162,"POB_MASC":14824},{"POL_ID":25,"AREA_HA":162.3,"DENS_BRUT_PROM":97.35,"POB_TOTAL":7885,"NINOS_0_14":2660,"JOV_15_17":310,"JOV_18_24":1067,"ADU_30_49":2400,"ADU_50_59":291,"ADU_MAY_60MAS":96,"POB_FEM":3812,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":13,"INC_POR_HA":0.0801,"POB_MASC":4073},{"POL_ID":26,"AREA_HA":131.8,"DENS_BRUT_PROM":67.04,"POB_TOTAL":4169,"NINOS_0_14":1377,"JOV_15_17":124,"JOV_18_24":481,"ADU_30_49":1386,"ADU_50_59":165,"ADU_MAY_60MAS":71,"POB_FEM":2063,"GM_PROMEDIO":"Bajo","GM_SCORE":2.00,"NUM_INCENDIOS":0,"INC_POR_HA":0,"POB_MASC":2106},{"POL_ID":27,"AREA_HA":44.4,"DENS_BRUT_PROM":51.96,"POB_TOTAL":1327,"NINOS_0_14":397,"JOV_15_17":18,"JOV_18_24":347,"ADU_30_49":268,"ADU_50_59":11,"ADU_MAY_60MAS":4,"POB_FEM":620,"GM_PROMEDIO":"Medio","GM_SCORE":3.00,"NUM_INCENDIOS":0,"INC_POR_HA":0,"POB_MASC":707}];
+
+const maxInc = Math.max(...DATA.map(d=>d.NUM_INCENDIOS));
+const maxDens = Math.max(...DATA.map(d=>d.DENS_BRUT_PROM));
+const maxIncHa = Math.max(...DATA.map(d=>d.INC_POR_HA));
+let selected = null;
+let sortBy = 'POL_ID';
+let gmFilter = '';
+
+function gmClass(gm) {
+  const m={'Muy bajo':'gm-muy-bajo','Bajo':'gm-bajo','Medio':'gm-medio','Alto':'gm-alto','Muy alto':'gm-muy-alto'};
+  return m[gm]||'gm-bajo';
+}
+function fmtNum(n){
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(1)+'k';
+  return Math.round(n).toLocaleString('es-MX');
+}
+function colVal(v,max){
+  const r=Math.min(v/max,1);
+  const h=20+(1-r)*160;
+  return 'hsl('+h+',80%,55%)';
+}
+function renderTable(){
+  let data=[...DATA];
+  if(gmFilter) data=data.filter(d=>d.GM_PROMEDIO===gmFilter);
+  if(sortBy!=='POL_ID') data.sort((a,b)=>b[sortBy]-a[sortBy]);
+  const tbody=document.getElementById('tableBody');
+  tbody.innerHTML='';
+  data.forEach(d=>{
+    const tr=document.createElement('tr');
+    if(selected&&selected.POL_ID===d.POL_ID) tr.classList.add('selected');
+    const incCol=colVal(d.NUM_INCENDIOS,maxInc);
+    const densCol=colVal(maxDens-d.DENS_BRUT_PROM,maxDens);
+    tr.innerHTML=`
+      <td><span class="pol-badge">${d.POL_ID}</span>${d.AREA_HA>1000?'⭐':''}</td>
+      <td>${d.AREA_HA.toLocaleString('es-MX',{maximumFractionDigits:0})}</td>
+      <td><div class="bar-cell"><div class="bar" style="width:${Math.round(d.DENS_BRUT_PROM/maxDens*60)}px;background:${densCol}"></div><span>${d.DENS_BRUT_PROM.toFixed(1)}</span></div></td>
+      <td>${fmtNum(d.POB_TOTAL)}</td>
+      <td><span class="gm-badge ${gmClass(d.GM_PROMEDIO)}">${d.GM_PROMEDIO}</span></td>
+      <td><div class="bar-cell"><div class="bar" style="width:${Math.round(d.NUM_INCENDIOS/maxInc*60)}px;background:${incCol}"></div><span>${d.NUM_INCENDIOS}</span></div></td>
+      <td style="color:${colVal(d.INC_POR_HA,maxIncHa)}">${d.INC_POR_HA.toFixed(4)}</td>`;
+    tr.addEventListener('click',()=>{selected=d;renderTable();renderDetail();});
+    tbody.appendChild(tr);
+  });
+}
+function renderDetail(){
+  const panel=document.getElementById('rightPanel');
+  if(!selected) return;
+  const d=selected;
+  const pob=d.POB_TOTAL;
+  const pctFem=pob>0?(d.POB_FEM/pob*100).toFixed(1):0;
+  const pctMasc=(100-parseFloat(pctFem)).toFixed(1);
+  const ageGroups=[
+    {label:'Niños 0-14',val:d.NINOS_0_14,color:'#fbbf24'},
+    {label:'Jóv. 15-17',val:d.JOV_15_17,color:'#fb7185'},
+    {label:'Jóv. 18-24',val:d.JOV_18_24,color:'#f43f5e'},
+    {label:'Adultos 30-49',val:d.ADU_30_49,color:'#a855f7'},
+    {label:'Adultos 50-59',val:d.ADU_50_59,color:'#14d8c4'},
+    {label:'60 y más',val:d.ADU_MAY_60MAS,color:'#34d399'},
+  ];
+  const maxAge=Math.max(...ageGroups.map(a=>a.val));
+  const sortedByPol=[...DATA].sort((a,b)=>a.POL_ID-b.POL_ID);
+  const fireBars=sortedByPol.map(dd=>{
+    const h=maxInc>0?Math.round(dd.NUM_INCENDIOS/maxInc*65)+3:3;
+    const isSel=dd.POL_ID===d.POL_ID;
+    return `<div class="fire-col" title="P${dd.POL_ID}: ${dd.NUM_INCENDIOS} incendios">
+      <div class="fire-col-bar" style="height:${h}px;background:${isSel?'#f43f5e':'#2a3a4f'};${isSel?'filter:brightness(1.2)':''}"></div>
+      <div class="fire-col-label">${dd.POL_ID}</div>
+    </div>`;
+  }).join('');
+
+  panel.innerHTML=`
+    <div class="card" style="border-color:#f43f5e">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:#f43f5e;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#0a1018">${d.POL_ID}</div>
+        <div>
+          <div style="font-size:15px;font-weight:700;color:#f43f5e">Polígono ${d.POL_ID}</div>
+          <div style="font-size:11px;color:#5b6677">Importancia #${d.POL_ID} de 27 · ${d.AREA_HA.toLocaleString('es-MX',{maximumFractionDigits:0})} hectáreas</div>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="val">${d.DENS_BRUT_PROM.toFixed(1)}</div><div class="lbl">🏘 Densidad bruta prom. (hab/ha)</div></div>
+        <div class="kpi blue"><div class="val">${fmtNum(d.POB_TOTAL)}</div><div class="lbl">👥 Población total</div></div>
+        <div class="kpi"><div class="val" style="color:#fb7185">${d.NUM_INCENDIOS}</div><div class="lbl">🔥 Incendios totales</div></div>
+        <div class="kpi"><div class="val" style="color:${colVal(d.INC_POR_HA,maxIncHa)}">${d.INC_POR_HA.toFixed(4)}</div><div class="lbl">📍 Incendios por hectárea</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⚠️ Índice de Marginación Promedio</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <span class="gm-badge ${gmClass(d.GM_PROMEDIO)}" style="font-size:13px;padding:4px 12px">${d.GM_PROMEDIO}</span>
+        <div style="flex:1">
+          <div style="height:10px;background:#0e1726;border-radius:5px;overflow:hidden">
+            <div style="height:100%;width:${(d.GM_SCORE/5)*100}%;background:${d.GM_SCORE<2?'#34d399':d.GM_SCORE<3?'#14d8c4':d.GM_SCORE<4?'#fbbf24':'#fb7185'};border-radius:5px"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:3px">
+            <span style="font-size:9px;color:#5b6677">Muy bajo</span>
+            <span style="font-size:10px;color:#8b97a8">Score: ${d.GM_SCORE.toFixed(2)}/5</span>
+            <span style="font-size:9px;color:#5b6677">Muy alto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Perfil Poblacional por Edad</h3>
+      <div class="age-bars">
+        ${ageGroups.map(ag=>{
+          const pct=pob>0?(ag.val/pob*100).toFixed(1):0;
+          const w=maxAge>0?(ag.val/maxAge*100):0;
+          return `<div class="age-row">
+            <div class="age-label">${ag.label}</div>
+            <div class="age-bar-track"><div class="age-bar-fill" style="width:${w}%;background:${ag.color}"></div></div>
+            <div style="font-size:10px;color:#8b97a8;width:50px;text-align:right">${fmtNum(ag.val)}</div>
+            <div class="age-pct">${pct}%</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>👤 Distribución por Género</h3>
+      <div class="gender-track">
+        <div class="gender-fem" style="width:${pctFem}%">${pctFem}%</div>
+        <div class="gender-masc">${pctMasc}%</div>
+      </div>
+      <div class="gender-legend">
+        <span><span class="gender-dot" style="background:#a855f7"></span><span style="font-size:11px;color:#8b97a8">Femenina: ${fmtNum(d.POB_FEM)}</span></span>
+        <span><span class="gender-dot" style="background:#14d8c4"></span><span style="font-size:11px;color:#8b97a8">Masculina: ${fmtNum(d.POB_MASC)}</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔥 Comparativo de Incendios — Todos los Polígonos</h3>
+      <div style="font-size:10px;color:#5b6677;margin-bottom:6px">Carmesí = polígono seleccionado</div>
+      <div class="fire-bars">${fireBars}</div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Resumen Estadístico Completo</h3>
+      <table style="width:100%;font-size:11px">
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Área</td><td style="text-align:right">${d.AREA_HA.toLocaleString('es-MX',{maximumFractionDigits:1})} ha</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Densidad bruta prom.</td><td style="text-align:right">${d.DENS_BRUT_PROM.toFixed(2)} hab/ha</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Población total</td><td style="text-align:right">${fmtNum(d.POB_TOTAL)}</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Niños 0-14 años</td><td style="text-align:right;color:#fbbf24">${fmtNum(d.NINOS_0_14)} (${pob>0?(d.NINOS_0_14/pob*100).toFixed(1):0}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Jóvenes 15-24 años</td><td style="text-align:right;color:#fb7185">${fmtNum(d.JOV_15_17+d.JOV_18_24)} (${pob>0?((d.JOV_15_17+d.JOV_18_24)/pob*100).toFixed(1):0}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Adultos 30-49 años</td><td style="text-align:right;color:#a855f7">${fmtNum(d.ADU_30_49)} (${pob>0?(d.ADU_30_49/pob*100).toFixed(1):0}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Adultos 50-59 años</td><td style="text-align:right;color:#14d8c4">${fmtNum(d.ADU_50_59)} (${pob>0?(d.ADU_50_59/pob*100).toFixed(1):0}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Adultos 60+ años</td><td style="text-align:right;color:#34d399">${fmtNum(d.ADU_MAY_60MAS)} (${pob>0?(d.ADU_MAY_60MAS/pob*100).toFixed(1):0}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Población femenina</td><td style="text-align:right;color:#a855f7">${fmtNum(d.POB_FEM)} (${pctFem}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Población masculina</td><td style="text-align:right;color:#14d8c4">${fmtNum(d.POB_MASC)} (${pctMasc}%)</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Marginación (GM_2020)</td><td style="text-align:right"><span class="gm-badge ${gmClass(d.GM_PROMEDIO)}">${d.GM_PROMEDIO}</span></td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Score marginación</td><td style="text-align:right">${d.GM_SCORE.toFixed(2)}/5.00</td></tr>
+        <tr style="border-bottom:1px solid #16202e"><td style="color:#5b6677;padding:5px 0">Incendios totales</td><td style="text-align:right;color:#fb7185">${d.NUM_INCENDIOS}</td></tr>
+        <tr><td style="color:#5b6677;padding:5px 0">Incendios/hectárea</td><td style="text-align:right;color:${colVal(d.INC_POR_HA,maxIncHa)}">${d.INC_POR_HA.toFixed(5)}</td></tr>
+      </table>
+    </div>`;
+}
+
+document.getElementById('sortSelect').addEventListener('change',e=>{sortBy=e.target.value;renderTable();});
+document.getElementById('gmFilter').addEventListener('change',e=>{gmFilter=e.target.value;renderTable();});
+renderTable();
+selected=DATA[1]; renderTable(); renderDetail();
+</script>
+</body>
+</html>
